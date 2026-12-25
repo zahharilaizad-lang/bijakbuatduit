@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eastel Digital Card</title>
+  <style>
+    :root {
+      --bg1: #5b21b6;
+      --bg2: #7c3aed;
+      --accent: #ec4899;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f3f4f6;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 90px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+      overflow: hidden;
+      min-height: 680px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--accent));
+      padding: 28px 20px 56px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+    }
+
+    .hero-header h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      opacity: 0.95;
+      letter-spacing: 0.3px;
+    }
+
+    .content {
+      padding: 0 18px 24px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Profile Card */
+    .profile-wrap {
+      margin-top: -48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .avatar-frame {
+      width: 104px;
+      height: 104px;
+      border-radius: 22px;
+      padding: 4px;
+      background: linear-gradient(135deg, var(--bg1), var(--accent));
+      box-shadow: 0 10px 24px rgba(0,0,0,0.15);
+      margin-bottom: 12px;
+    }
+
+    .avatar-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 18px;
+      background: #fff;
+      display: block;
+    }
+
+    .dealer-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .dealer-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dealer-id {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: var(--bg1);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .dealer-bio {
+      font-size: 0.86rem;
+      color: #4b5563;
+      margin: 12px 0 18px;
+      line-height: 1.5;
+    }
+
+    /* Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.12s;
+      color: #fff;
+    }
+
+    .action-btn:active { transform: scale(0.98); }
+    .btn-wa { background: linear-gradient(135deg, #16a34a, #22c55e); }
+    .btn-tg { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .btn-cov { background: linear-gradient(135deg, var(--bg1), var(--bg2)); }
+    .btn-desc {
+      background: #f9fafb;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .desc-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #374151;
+      text-align: left;
+      display: none;
+    }
+
+    .desc-box.open { display: block; }
+
+    .qr-card {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px dashed #d1d5db;
+      background: #fafafa;
+      text-align: center;
+    }
+
+    .qr-card img {
+      width: 140px;
+      height: 140px;
+      border-radius: 12px;
+      background: #fff;
+      padding: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .qr-card p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 12px;
+    }
+
+    .section-head h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--bg1);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sm.danger { background: #dc2626; }
+    .btn-sm.secondary { background: #e5e7eb; color: #374151; }
+
+    /* Cards for Plans & Testimonials */
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .plan-name { font-weight: 700; font-size: 0.98rem; }
+    .plan-price {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--bg1);
+    }
+
+    .plan-desc {
+      font-size: 0.84rem;
+      color: #4b5563;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .stars { color: #f59e0b; font-size: 0.9rem; margin: 4px 0; }
+    .testi-date { font-size: 0.74rem; color: var(--text-muted); }
+
+    .testi-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 10px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Forms */
+    .form-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .theme-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn.active { border-color: #111827; }
+
+    .device-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      font-size: 0.8rem;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      background: #111827;
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      padding: 9px 4px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--bg1), var(--accent));
+      color: #fff;
+    }
+
+    /* Modal / Lightbox */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-img {
+      max-width: 95vw;
+      max-height: 85vh;
+      border-radius: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hero-header">
+      <h1>Eastel Digital Card</h1>
+    </div>
+
+    <div class="content">
+      <!-- TAB 1: CARD -->
+      <div id="tab-card" class="tab-panel active">
+        <div class="profile-wrap">
+          <div class="avatar-frame">
+            <img id="viewAvatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Eastel" alt="Dealer" />
+          </div>
+          <div class="dealer-name" id="viewName">Aiman Hakim</div>
+          <div class="dealer-title" id="viewTitle">Dealer Sah Eastel • Simkad & Pelan Data 5G</div>
+          <div class="dealer-id" id="viewDealerId">ID: EST-8842</div>
+          <p class="dealer-bio" id="viewBio">Bantu anda dapatkan simkad & pelan data 5G Eastel paling jimat. Daftar cepat, pos seluruh Malaysia.</p>
+
+          <div class="btn-stack">
+            <a id="btnWhatsApp" class="action-btn btn-wa" href="#" target="_blank">💬 WhatsApp Now</a>
+            <a id="btnTelegram" class="action-btn btn-tg" href="#" target="_blank">✈️ Telegram</a>
+            <a id="btnCoverage" class="action-btn btn-cov" href="#" target="_blank">📡 Check Coverage</a>
+            <button type="button" class="action-btn btn-desc" onclick="toggleDesc()">ℹ️ Simple Eastel Description</button>
+          </div>
+
+          <div id="descBox" class="desc-box"></div>
+
+          <div id="cardCustomButtons" class="btn-stack" style="margin-top: 10px;"></div>
+
+          <div class="qr-card">
+            <img id="viewQr" src="" alt="QR Code" />
+            <p>Imbas QR untuk simpan atau kongsi kad digital ini</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PLAN -->
+      <div id="tab-plan" class="tab-panel">
+        <div class="section-head">
+          <h2>Eastel Data Plan</h2>
+          <button type="button" class="btn-sm" id="addPlanBtn" onclick="openPlanForm()" style="display:none;">+ Add Plan</button>
+        </div>
+        <div id="planFormWrap" style="display:none;" class="form-box">
+          <input type="hidden" id="planEditId" />
+          <div class="field"><label>Nama Pelan</label><input id="planName" placeholder="Contoh: Turbo 5G 50" /></div>
+          <div class="field"><label>Harga</label><input id="planPrice" placeholder="Contoh: RM50/bulan" /></div>
+          <div class="field"><label>Butiran Pelan</label><textarea id="planDesc" rows="2" placeholder="Data, kelajuan, panggilan..."></textarea></div>
+          <div class="card-actions">
+            <button type="button" class="btn-sm" onclick="savePlan()">Simpan</button>
+            <button type="button" class="btn-sm secondary" onclick="closePlanForm()">Batal</button>
+          </div>
+        </div>
+        <div id="planList"></div>
+      </div>
+
+      <!-- TAB 3: TESTIMONIALS -->
+      <div id="tab-testimonials" class="tab-panel">
+        <div class="section-head">
+          <h2>Customer Testimonials</h2>
+          <button type="button" class="btn-sm" onclick="openTestiForm()">+ Add</button>
+        </div>
+
+        <div id="testiFormWrap" style="display:none;" class="form-box">
+          <input type="hidden" id="testiEditId" />
+          <div class="field"><label>Nama Pelanggan</label><input id="testiName" placeholder="Contoh: Pn. Aminah" /></div>
+          <div class="field">
+            <label>Rating Bintang</label>
+            <select id="testiRating">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4">⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="2">⭐⭐ (2)</option>
+              <option value="1">⭐ (1)</option>
+            </select>
+          </div>
+          <div class="field"><label>Maklum Balas / Komen</label><textarea id="testiComment" rows="3" placeholder="Tulis pengalaman pelanggan..."></textarea></div>
+          <div class="field"><label>Label / Tarikh</label><input id="testiDate" placeholder="Contoh: Dis 2026 • Shah Alam" /></div>
+          <div class="field">
+            <label>Gambar Testimoni (Pilihan - dari Galeri)</label>
+            <input type="file" id="testiImageInput" accept="image/*" onchange="handleTestiImage(event)" />
+            <div id="testiImgPreviewWrap" style="display:none;">
+              <img id="testiImgPreview" class="preview-img" src="" alt="Preview" />
+              <button type="button" class="btn-sm danger" style="margin-top:6px;" onclick="removeTestiImage()">Buang Gambar</button>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn-sm" onclick="saveTesti()">Simpan Testimoni</button>
+            <button type="button" class="btn-sm secondary" onclick="closeTestiForm()">Batal</button>
+          </div>
+        </div>
+
+        <div id="testiList"></div>
+      </div>
+
+      <!-- TAB 4: DESIGN (DEALER MODE) -->
+      <div id="tab-design" class="tab-panel">
+        <!-- Login View -->
+        <div id="dealerLoginView" class="form-box" style="margin-top:18px;">
+          <h2 style="margin-bottom:6px; font-size:1.05rem;">Dealer Mode Login</h2>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Log masuk untuk ubah tema, profil, pelan & butang custom. (Kata laluan demo: <b>eastel123</b>)</p>
+          <div class="field">
+            <label>Nombor Telefon Dealer</label>
+            <input id="loginPhone" type="tel" placeholder="Contoh: 0123456789" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input id="loginPassword" type="password" placeholder="Masukkan kata laluan" />
+          </div>
+          <button type="button" class="action-btn btn-cov" onclick="dealerLogin()">Log Masuk Dealer</button>
+        </div>
+
+        <!-- Logged-In View -->
+        <div id="dealerEditorView" style="display:none;">
+          <div class="section-head">
+            <h2>Dealer Mode <span class="badge">Aktif</span></h2>
+            <button type="button" class="btn-sm danger" onclick="dealerLogout()">Log Keluar</button>
+          </div>
+
+          <div class="form-box">
+            <label style="font-size:0.82rem; font-weight:700; display:block; margin-bottom:8px;">Pilih Tema Warna</label>
+            <div class="theme-grid">
+              <button type="button" class="theme-btn" style="background:linear-gradient(135deg,#5b21b6,#ec4899);" onclick="setTheme('purple')">Eastel Purple</button>
+              <button type="button" class="theme-btn" style="background:linear-gradient(135deg,#1e3a8a,#0284c7);" onclick="setTheme('navy')">Navy Blue</button>
+              <button type="button" class="theme-btn" style="background:linear-gradient(135deg,#be123c,#fb7185);" onclick="setTheme('sunset')">Sunset Pink</button>
+              <button type="button" class="theme-btn" style="background:linear-gradient(135deg,#065f46,#10b981);" onclick="setTheme('emerald')">Emerald Green</button>
+            </div>
+          </div>
+
+          <div class="form-box">
+            <h3 style="font-size:0.9rem; margin-bottom:10px;">Maklumat Profil & QR</h3>
+            <div class="field"><label>Nama Dealer</label><input id="editName" /></div>
+            <div class="field"><label>Jawatan / Tajuk</label><input id="editTitle" /></div>
+            <div class="field"><label>Dealer ID</label><input id="editDealerId" /></div>
+            <div class="field"><label>Bio Ringkas</label><textarea id="editBio" rows="2"></textarea></div>
+            <div class="field"><label>URL Gambar Profil</label><input id="editAvatar" /></div>
+            <div class="field"><label>Pautan WhatsApp</label><input id="editWa" /></div>
+            <div class="field"><label>Pautan Telegram</label><input id="editTg" /></div>
+            <div class="field"><label>Pautan Check Coverage</label><input id="editCov" /></div>
+            <div class="field"><label>Simple Eastel Description</label><textarea id="editDesc" rows="3"></textarea></div>
+            <div class="field"><label>Pautan untuk QR Code</label><input id="editQrLink" /></div>
+            <button type="button" class="btn-sm" onclick="saveProfile()">Simpan Profil</button>
+          </div>
+
+          <div class="form-box">
+            <div class="section-head" style="margin:0 0 10px;">
+              <h3 style="font-size:0.9rem;">CUSTOM BUTTONS</h3>
+              <button type="button" class="btn-sm" onclick="openBtnForm()">+ Add Button</button>
+            </div>
+            <div id="btnFormWrap" style="display:none; margin-bottom:10px;">
+              <input type="hidden" id="btnEditId" />
+              <div class="field"><label>Nama Butang</label><input id="btnLabel" placeholder="Contoh: Daftar Sekarang" /></div>
+              <div class="field"><label>Pautan URL</label><input id="btnUrl" placeholder="https://..." /></div>
+              <div class="field"><label>Ikon Emoji</label><input id="btnIcon" placeholder="Contoh: 🚀" /></div>
+              <div class="field"><label>Warna Latar (Hex/Gradien)</label><input id="btnColor" placeholder="Contoh: #7c3aed" value="#7c3aed" /></div>
+              <div class="card-actions">
+                <button type="button" class="btn-sm" onclick="saveCustomBtn()">Simpan Butang</button>
+                <button type="button" class="btn-sm secondary" onclick="closeBtnForm()">Batal</button>
+              </div>
+            </div>
+            <div id="customBtnEditorList"></div>
+          </div>
+
+          <div class="form-box">
+            <div class="section-head" style="margin:0 0 10px;">
+              <h3 style="font-size:0.9rem;">Active Device Sessions (Maks 2)</h3>
+              <button type="button" class="btn-sm secondary" onclick="simulateThirdDevice()">Uji Peranti Ke-3</button>
+            </div>
+            <div id="deviceList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="card" onclick="switchTab('card')">👤<span>Card</span></button>
+    <button type="button" class="nav-btn" data-tab="plan" onclick="switchTab('plan')">📶<span>Plan</span></button>
+    <button type="button" class="nav-btn" data-tab="testimonials" onclick="switchTab('testimonials')">⭐<span>Testimonials</span></button>
+    <button type="button" class="nav-btn" data-tab="design" onclick="switchTab('design')">🎨<span>Design</span></button>
+  </nav>
+
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="modal-bg" onclick="closeLightbox()">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Testimoni" />
+  </div>
+
+  <!-- Warning / Conflict Modal -->
+  <div id="infoModal" class="modal-bg">
+    <div class="modal-box">
+      <h3 id="infoModalTitle" style="margin-bottom:8px;">Makluman</h3>
+      <p id="infoModalText" style="font-size:0.86rem; color:#4b5563; margin-bottom:14px;"></p>
+      <button type="button" class="btn-sm" onclick="closeInfoModal()">Faham</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'eastel_digital_card_state_v1';
+    const SESSION_KEY = 'eastel_device_sessions_v1';
+    const MY_DEVICE_ID = localStorage.getItem('eastel_this_device_id') || ('dev_' + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem('eastel_this_device_id', MY_DEVICE_ID);
+
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('eastel_sync_channel') : null;
+
+    const THEMES = {
+      purple: { bg1: '#5b21b6', bg2: '#7c3aed', accent: '#ec4899' },
+      navy:   { bg1: '#1e3a8a', bg2: '#2563eb', accent: '#06b6d4' },
+      sunset: { bg1: '#be123c', bg2: '#e11d48', accent: '#fb923c' },
+      emerald:{ bg1: '#065f46', bg2: '#059669', accent: '#34d399' }
+    };
+
+    const defaultState = {
+      version: 1,
+      theme: 'purple',
+      profile: {
+        name: 'Aiman Hakim',
+        title: 'Dealer Sah Eastel • Simkad & Pelan Data 5G',
+        dealerId: 'EST-8842',
+        bio: 'Bantu anda dapatkan simkad & pelan data 5G Eastel paling jimat. Daftar cepat, pos seluruh Malaysia.',
+        avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Eastel',
+        wa: 'https://wa.me/60123456789',
+        tg: 'https://t.me/easteldealer',
+        cov: 'https://www.google.com/search?q=eastel+coverage',
+        desc: 'Eastel menawarkan rangkaian 5G pantas, pelan fleksibel tanpa kontrak, dan panggilan tanpa had ke semua rangkaian di Malaysia.',
+        qrLink: window.location.href
+      },
+      plans: [
+        { id: 'p1', name: 'Turbo 5G 50', price: 'RM50/bulan', desc: 'Data pantas 5G tanpa had • Hotspot 15GB • Panggilan tanpa had.' },
+        { id: 'p2', name: 'Value 35', price: 'RM35/bulan', desc: '50GB data berkelajuan tinggi • Panggilan tanpa had semua rangkaian.' },
+        { id: 'p3', name: 'Pro Family 85', price: 'RM85/bulan', desc: 'Data besar 5G untuk seisi keluarga • Hotspot 50GB.' }
+      ],
+      testimonials: [
+        { id: 't1', name: 'Pn. Aminah', rating: 5, comment: 'Laju betul line 5G Eastel ni, daftar dengan Aiman pun sekejap je siap!', date: 'Dis 2026 • Shah Alam', image: '' }
+      ],
+      customButtons: []
+    };
+
+    let state = loadState();
+    let isLoggedIn = false;
+    let tempTestiImage = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState(nextState) {
+      const latest = loadState();
+      if (latest.version > state.version) {
+        showInfoModal('Konflik Data Dikesan', 'Peranti lain telah mengemas kini data terlebih dahulu. Data terkini telah dimuat semula supaya tidak tertindih.');
+        state = latest;
+        renderAll();
+        return false;
+      }
+      nextState.version = (latest.version || 0) + 1;
+      state = nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: 'state_updated' });
+      renderAll();
+      return true;
+    }
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === 'state_updated') {
+          state = loadState();
+          renderAll();
+        }
+      };
+    }
+
+    function applyTheme(themeKey) {
+      const t = THEMES[themeKey] || THEMES.purple;
+      document.documentElement.style.setProperty('--bg1', t.bg1);
+      document.documentElement.style.setProperty('--bg2', t.bg2);
+      document.documentElement.style.setProperty('--accent', t.accent);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
+
+    function toggleDesc() {
+      document.getElementById('descBox').classList.toggle('open');
+    }
+
+    function renderAll() {
+      applyTheme(state.theme);
+      // Profile
+      const p = state.profile;
+      document.getElementById('viewName').textContent = p.name;
+      document.getElementById('viewTitle').textContent = p.title;
+      document.getElementById('viewDealerId').textContent = 'ID: ' + p.dealerId;
+      document.getElementById('viewBio').textContent = p.bio;
+      document.getElementById('viewAvatar').src = p.avatar || defaultState.profile.avatar;
+      document.getElementById('btnWhatsApp').href = p.wa || '#';
+      document.getElementById('btnTelegram').href = p.tg || '#';
+      document.getElementById('btnCoverage').href = p.cov || '#';
+      document.getElementById('descBox').textContent = p.desc;
+      document.getElementById('viewQr').src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(p.qrLink || window.location.href);
+
+      // Custom Buttons on Card
+      const btnContainer = document.getElementById('cardCustomButtons');
+      btnContainer.innerHTML = '';
+      state.customButtons.forEach(b => {
+        const a = document.createElement('a');
+        a.className = 'action-btn';
+        a.href = b.url || '#';
+        a.target = '_blank';
+        a.style.background = b.color || '#7c3aed';
+        a.textContent = `${b.icon ? b.icon + ' ' : ''}${b.label}`;
+        btnContainer.appendChild(a);
+      });
+
+      // Plans
+      document.getElementById('addPlanBtn').style.display = isLoggedIn ? 'inline-block' : 'none';
+      const planList = document.getElementById('planList');
+      planList.innerHTML = '';
+      state.plans.forEach(pl => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-top">
+            <div class="plan-name">${escapeHtml(pl.name)}</div>
+            <div class="plan-price">${escapeHtml(pl.price)}</div>
+          </div>
+          <div class="plan-desc">${escapeHtml(pl.desc)}</div>
+          ${isLoggedIn ? `<div class="card-actions">
+            <button type="button" class="btn-sm secondary" onclick="editPlan('${pl.id}')">Edit</button>
+            <button type="button" class="btn-sm danger" onclick="deletePlan('${pl.id}')">Padam</button>
+          </div>` : ''}
+        `;
+        planList.appendChild(div);
+      });
+
+      // Testimonials
+      const testiList = document.getElementById('testiList');
+      testiList.innerHTML = '';
+      state.testimonials.forEach(t => {
+        const stars = '⭐'.repeat(Number(t.rating) || 5);
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-top">
+            <div>
+              <div class="plan-name">${escapeHtml(t.name)}</div>
+              <div class="stars">${stars}</div>
+            </div>
+            <div class="testi-date">${escapeHtml(t.date || '')}</div>
+          </div>
+          <div class="plan-desc">${escapeHtml(t.comment)}</div>
+          ${t.image ? `<img class="testi-img" src="${t.image}" alt="Testimoni" onclick="openLightbox('${t.image}')" />` : ''}
+          <div class="card-actions">
+            <button type="button" class="btn-sm secondary" onclick="editTesti('${t.id}')">Edit</button>
+            <button type="button" class="btn-sm danger" onclick="deleteTesti('${t.id}')">Padam</button>
+          </div>
+        `;
+        testiList.appendChild(div);
+      });
+
+      // Dealer Editor lists
+      if (isLoggedIn) {
+        const edList = document.getElementById('customBtnEditorList');
+        edList.innerHTML = '';
+        state.customButtons.forEach(b => {
+          const d = document.createElement('div');
+          d.className = 'device-item';
+          d.innerHTML = `<span>${escapeHtml(b.icon || '')} <b>${escapeHtml(b.label)}</b></span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-sm secondary" onclick="editCustomBtn('${b.id}')">Edit</button>
+              <button type="button" class="btn-sm danger" onclick="deleteCustomBtn('${b.id}')">Padam</button>
+            </div>`;
+          edList.appendChild(d);
+        });
+        renderDevices();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    // Dealer Auth & 2-Device Limit
+    function getSessions() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || '[]'); }
+      catch { return []; }
+    }
+    function setSessions(list) { localStorage.setItem(SESSION_KEY, JSON.stringify(list)); }
+
+    function dealerLogin() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!phone) return showInfoModal('Ralat', 'Sila masukkan Nombor Telefon Dealer.');
+      if (pass !== 'eastel123') return showInfoModal('Ralat', 'Password salah. Kata laluan demo ialah: eastel123');
+
+      let sessions = getSessions();
+      const exists = sessions.find(s => s.id === MY_DEVICE_ID);
+      if (!exists && sessions.length >= 2) {
+        return showInfoModal('Had 2 Peranti Dicapai', 'Akaun ini sudah aktif di 2 peranti lain. Sila log keluar salah satu peranti sebelum log masuk di sini.');
+      }
+      if (!exists) {
+        sessions.push({ id: MY_DEVICE_ID, phone, name: 'Peranti Ini (' + phone + ')', time: new Date().toLocaleTimeString() });
+        setSessions(sessions);
+      }
+      isLoggedIn = true;
+      document.getElementById('dealerLoginView').style.display = 'none';
+      document.getElementById('dealerEditorView').style.display = 'block';
+      fillProfileInputs();
+      renderAll();
+    }
+
+    function dealerLogout() {
+      let sessions = getSessions().filter(s => s.id !== MY_DEVICE_ID);
+      setSessions(sessions);
+      isLoggedIn = false;
+      document.getElementById('dealerLoginView').style.display = 'block';
+      document.getElementById('dealerEditorView').style.display = 'none';
+      renderAll();
+    }
+
+    function renderDevices() {
+      const list = getSessions();
+      const box = document.getElementById('deviceList');
+      box.innerHTML = '';
+      list.forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'device-item';
+        d.innerHTML = `<div><b>${escapeHtml(s.name)}</b><br><small style="color:#6b7280;">Log masuk: ${escapeHtml(s.time)}</small></div>
+          <button type="button" class="btn-sm danger" onclick="kickDevice('${s.id}')">Log Keluar</button>`;
+        box.appendChild(d);
+      });
+    }
+
+    function kickDevice(id) {
+      setSessions(getSessions().filter(s => s.id !== id));
+      if (id === MY_DEVICE_ID) dealerLogout();
+      else renderDevices();
+    }
+
+    function simulateThirdDevice() {
+      const list = getSessions();
+      if (list.length >= 2) {
+        showInfoModal('Had 2 Peranti Dicapai', 'Simulasi disekat: Peranti ke-3 tidak dibenarkan log masuk selagi 2 peranti aktif.');
+      } else {
+        list.push({ id: 'sim_' + Date.now(), phone: '0190000000', name: 'Peranti Demo Lain', time: new Date().toLocaleTimeString() });
+        setSessions(list);
+        renderDevices();
+      }
+    }
+
+    // Profile & Theme
+    function fillProfileInputs() {
+      const p = state.profile;
+      document.getElementById('editName').value = p.name;
+      document.getElementById('editTitle').value = p.title;
+      document.getElementById('editDealerId').value = p.dealerId;
+      document.getElementById('editBio').value = p.bio;
+      document.getElementById('editAvatar').value = p.avatar;
+      document.getElementById('editWa').value = p.wa;
+      document.getElementById('editTg').value = p.tg;
+      document.getElementById('editCov').value = p.cov;
+      document.getElementById('editDesc').value = p.desc;
+      document.getElementById('editQrLink').value = p.qrLink;
+    }
+
+    function setTheme(themeKey) {
+      const next = structuredClone(state);
+      next.theme = themeKey;
+      saveState(next);
+    }
+
+    function saveProfile() {
+      const next = structuredClone(state);
+      next.profile = {
+        name: document.getElementById('editName').value.trim(),
+        title: document.getElementById('editTitle').value.trim(),
+        dealerId: document.getElementById('editDealerId').value.trim(),
+        bio: document.getElementById('editBio').value.trim(),
+        avatar: document.getElementById('editAvatar').value.trim(),
+        wa: document.getElementById('editWa').value.trim(),
+        tg: document.getElementById('editTg').value.trim(),
+        cov: document.getElementById('editCov').value.trim(),
+        desc: document.getElementById('editDesc').value.trim(),
+        qrLink: document.getElementById('editQrLink').value.trim()
+      };
+      if (saveState(next)) showInfoModal('Berjaya', 'Profil & QR telah dikemas kini.');
+    }
+
+    // Custom Buttons CRUD
+    function openBtnForm() {
+      document.getElementById('btnEditId').value = '';
+      document.getElementById('btnLabel').value = '';
+      document.getElementById('btnUrl').value = '';
+      document.getElementById('btnIcon').value = '';
+      document.getElementById('btnColor').value = '#7c3aed';
+      document.getElementById('btnFormWrap').style.display = 'block';
+    }
+    function closeBtnForm() { document.getElementById('btnFormWrap').style.display = 'none'; }
+    function editCustomBtn(id) {
+      const b = state.customButtons.find(x => x.id === id);
+      if (!b) return;
+      document.getElementById('btnEditId').value = b.id;
+      document.getElementById('btnLabel').value = b.label;
+      document.getElementById('btnUrl').value = b.url;
+      document.getElementById('btnIcon').value = b.icon || '';
+      document.getElementById('btnColor').value = b.color || '#7c3aed';
+      document.getElementById('btnFormWrap').style.display = 'block';
+    }
+    function saveCustomBtn() {
+      const id = document.getElementById('btnEditId').value;
+      const item = {
+        id: id || 'btn_' + Date.now(),
+        label: document.getElementById('btnLabel').value.trim() || 'Butang',
+        url: document.getElementById('btnUrl').value.trim() || '#',
+        icon: document.getElementById('btnIcon').value.trim(),
+        color: document.getElementById('btnColor').value.trim() || '#7c3aed'
+      };
+      const next = structuredClone(state);
+      if (id) {
+        const idx = next.customButtons.findIndex(x => x.id === id);
+        if (idx >= 0) next.customButtons[idx] = item;
+      } else {
+        next.customButtons.push(item);
+      }
+      saveState(next);
+      closeBtnForm();
+    }
+    function deleteCustomBtn(id) {
+      const next = structuredClone(state);
+      next.customButtons = next.customButtons.filter(x => x.id !== id);
+      saveState(next);
+    }
+
+    // Plans CRUD
+    function openPlanForm() {
+      document.getElementById('planEditId').value = '';
+      document.getElementById('planName').value = '';
+      document.getElementById('planPrice').value = '';
+      document.getElementById('planDesc').value = '';
+      document.getElementById('planFormWrap').style.display = 'block';
+    }
+    function closePlanForm() { document.getElementById('planFormWrap').style.display = 'none'; }
+    function editPlan(id) {
+      const pl = state.plans.find(x => x.id === id);
+      if (!pl) return;
+      document.getElementById('planEditId').value = pl.id;
+      document.getElementById('planName').value = pl.name;
+      document.getElementById('planPrice').value = pl.price;
+      document.getElementById('planDesc').value = pl.desc;
+      document.getElementById('planFormWrap').style.display = 'block';
+    }
+    function savePlan() {
+      const id = document.getElementById('planEditId').value;
+      const item = {
+        id: id || 'p_' + Date.now(),
+        name: document.getElementById('planName').value.trim() || 'Pelan Baharu',
+        price: document.getElementById('planPrice').value.trim() || 'RM0',
+        desc: document.getElementById('planDesc').value.trim()
+      };
+      const next = structuredClone(state);
+      if (id) {
+        const idx = next.plans.findIndex(x => x.id === id);
+        if (idx >= 0) next.plans[idx] = item;
+      } else {
+        next.plans.push(item);
+      }
+      saveState(next);
+      closePlanForm();
+    }
+    function deletePlan(id) {
+      const next = structuredClone(state);
+      next.plans = next.plans.filter(x => x.id !== id);
+      saveState(next);
+    }
+
+    // Testimonials CRUD + Gallery Image Compression
+    function openTestiForm() {
+      document.getElementById('testiEditId').value = '';
+      document.getElementById('testiName').value = '';
+      document.getElementById('testiRating').value = '5';
+      document.getElementById('testiComment').value = '';
+      document.getElementById('testiDate').value = '';
+      document.getElementById('testiImageInput').value = '';
+      tempTestiImage = '';
+      document.getElementById('testiImgPreviewWrap').style.display = 'none';
+      document.getElementById('testiFormWrap').style.display = 'block';
+    }
+    function closeTestiForm() { document.getElementById('testiFormWrap').style.display = 'none'; }
+    function editTesti(id) {
+      const t = state.testimonials.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('testiEditId').value = t.id;
+      document.getElementById('testiName').value = t.name;
+      document.getElementById('testiRating').value = String(t.rating || 5);
+      document.getElementById('testiComment').value = t.comment;
+      document.getElementById('testiDate').value = t.date || '';
+      tempTestiImage = t.image || '';
+      if (tempTestiImage) {
+        document.getElementById('testiImgPreview').src = tempTestiImage;
+        document.getElementById('testiImgPreviewWrap').style.display = 'block';
+      } else {
+        document.getElementById('testiImgPreviewWrap').style.display = 'none';
+      }
+      document.getElementById('testiFormWrap').style.display = 'block';
+    }
+    function handleTestiImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempTestiImage = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('testiImgPreview').src = tempTestiImage;
+          document.getElementById('testiImgPreviewWrap').style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function removeTestiImage() {
+      tempTestiImage = '';
+      document.getElementById('testiImageInput').value = '';
+      document.getElementById('testiImgPreviewWrap').style.display = 'none';
+    }
+    function saveTesti() {
+      const id = document.getElementById('testiEditId').value;
+      const item = {
+        id: id || 't_' + Date.now(),
+        name: document.getElementById('testiName').value.trim() || 'Pelanggan',
+        rating: Number(document.getElementById('testiRating').value) || 5,
+        comment: document.getElementById('testiComment').value.trim(),
+        date: document.getElementById('testiDate').value.trim(),
+        image: tempTestiImage
+      };
+      const next = structuredClone(state);
+      if (id) {
+        const idx = next.testimonials.findIndex(x => x.id === id);
+        if (idx >= 0) next.testimonials[idx] = item;
+      } else {
+        next.testimonials.unshift(item);
+      }
+      saveState(next);
+      closeTestiForm();
+    }
+    function deleteTesti(id) {
+      const next = structuredClone(state);
+      next.testimonials = next.testimonials.filter(x => x.id !== id);
+      saveState(next);
+    }
+
+    // Modals
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.remove('open'); }
+    function showInfoModal(title, text) {
+      document.getElementById('infoModalTitle').textContent = title;
+      document.getElementById('infoModalText').textContent = text;
+      document.getElementById('infoModal').classList.add('open');
+    }
+    function closeInfoModal() { document.getElementById('infoModal').classList.remove('open'); }
+
+    renderAll();
+  </script>
+</body>
+</html>
